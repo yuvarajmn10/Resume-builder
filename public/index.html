@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 70vh;
+        }
+
+        .form-section {
+            flex: 1;
+            padding: 30px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .preview-section {
+            flex: 1;
+            padding: 30px;
+            background: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            color: #4facfe;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+
+        .resume-preview {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .resume-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4facfe;
+        }
+
+        .resume-name {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .resume-contact {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .resume-section {
+            margin-bottom: 25px;
+        }
+
+        .resume-section h3 {
+            color: #4facfe;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .resume-section p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .status-message {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .pdf {
+            text-align: center; margin-top: 20px;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .skill-tag {
+            background: #4facfe;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .form-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    
+    <div class="container">
+        <div class="header">
+            <h1>Resume Builder</h1>
+            <p>Create your resume in minutes</p>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <form id="resumeForm">
+                    <div class="section-title">Personal Information</div>
+                    
+                    <div class="form-group">
+                        <label for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" name="fullName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" name="address">
+                    </div>
+
+                    <div class="section-title">Professional Summary</div>
+                    
+                    <div class="form-group">
+                        <label for="summary">Professional Summary</label>
+                        <textarea id="summary" name="summary" placeholder="Brief description about yourself and your career objectives"></textarea>
+                    </div>
+
+                    <div class="section-title">Work Experience</div>
+                    
+                    <div class="form-group">
+                        <label for="jobTitle">Job Title</label>
+                        <input type="text" id="jobTitle" name="jobTitle">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="company">Company Name</label>
+                        <input type="text" id="company" name="company">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workDuration">Duration</label>
+                        <input type="text" id="workDuration" name="workDuration" placeholder="e.g., Jan 2020 - Present">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="workDescription">Job Description</label>
+                        <textarea id="workDescription" name="workDescription" placeholder="Describe your responsibilities and achievements"></textarea>
+                    </div>
+
+                    <div class="section-title">Education</div>
+                    
+                    <div class="form-group">
+                        <label for="degree">Degree</label>
+                        <input type="text" id="degree" name="degree">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="school">School/University</label>
+                        <input type="text" id="school" name="school">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="graduationYear">Graduation Year</label>
+                        <input type="text" id="graduationYear" name="graduationYear">
+                    </div>
+
+                    <div class="section-title">Skills</div>
+                    
+                    <div class="form-group">
+                        <label for="skills">Skills (comma-separated)</label>
+                        <input type="text" id="skills" name="skills" placeholder="e.g., JavaScript, Python, React, Node.js">
+                    </div>
+
+                    <div class="status-message" id="statusMessage"></div>
+
+                    <button type="submit" class="btn">Save Resume</button>
+                    <button type="button" class="btn btn-success" onclick="loadResume()">Load Saved Resume</button>
+                    <button type="button" class="btn btn-danger" onclick="clearForm()">Clear Form</button>
+                </form>
+            </div>
+
+            <div class="preview-section">
+                <div class="resume-preview" id="resumePreview">
+                    <div class="resume-header">
+                        <div class="resume-name" id="previewName">Your Name</div>
+                        <div class="resume-contact" id="previewContact">
+                            <div id="previewEmail"></div>
+                            <div id="previewPhone"></div>
+                            <div id="previewAddress"></div>
+                        </div>
+                    </div>
+
+                    <div class="resume-section" id="summarySection" >
+                        <h3>Professional Summary</h3>
+                        <p id="previewSummary"></p>
+                    </div>
+
+                    <div class="resume-section" id="experienceSection" >
+                        <h3>Work Experience</h3>
+                        <div id="previewExperience"></div>
+                    </div>
+
+                    <div class="resume-section" id="educationSection" >
+                        <h3>Education</h3>
+                        <div id="previewEducation"></div>
+                    </div>
+
+                    <div class="resume-section" id="skillsSection" >
+                        <h3>Skills</h3>
+                        <div class="skills-container" id="previewSkills"></div>
+                    </div>
+                </div>
+
+                <div class="pdf">
+                    <button class="btn btn-success" onclick="downloadPDF()">📄 Download PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+       
+        async function saveResume(resumeData) {
+            try {
+                const response = await fetch('http://localhost:3000/api/resume', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(resumeData),
+                });
+                const result = await response.json();
+                return { success: response.ok, message: result.message || 'Saved!' };
+            } catch (error) {
+                return { success: false, message: 'Error saving resume: ' + error.message };
+            }
+        }
+
+        async function loadResume() {
+            const email = document.getElementById('email').value;
+            if (!email) {
+                showStatus('Please enter your email to load saved resume', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:3000/api/resume/${email}`);
+                if (!response.ok) throw new Error('Resume not found');
+                const resumeData = await response.json();
+
+                Object.keys(resumeData).forEach(key => {
+                    const input = document.getElementById(key);
+                    if (input) input.value = resumeData[key];
+                });
+
+                updatePreview(resumeData);
+                showStatus('Resume loaded successfully!', 'success');
+            } catch (error) {
+                showStatus('No saved resume found for this email', 'error');
+            }
+        }
+
+        document.getElementById('resumeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const resumeData = {};
+            for (let [key, value] of formData.entries()) {
+                resumeData[key] = value;
+            }
+            const result = await saveResume(resumeData);
+            showStatus(result.message, result.success ? 'success' : 'error');
+            if (result.success) updatePreview(resumeData);
+        });
+
+        document.querySelectorAll('#resumeForm input, #resumeForm textarea').forEach(input => {
+            input.addEventListener('input', function() {
+                const formData = new FormData(document.getElementById('resumeForm'));
+                const resumeData = {};
+                for (let [key, value] of formData.entries()) resumeData[key] = value;
+                updatePreview(resumeData);
+            });
+        });
+
+        function clearForm() {
+            document.getElementById('resumeForm').reset();
+            updatePreview({});
+            showStatus('Form cleared', 'success');
+        }
+
+        function updatePreview(data) {
+            document.getElementById('previewName').textContent = data.fullName || 'Your Name';
+            document.getElementById('previewEmail').textContent = data.email || '';
+            document.getElementById('previewPhone').textContent = data.phone || '';
+            document.getElementById('previewAddress').textContent = data.address || '';
+            updateSection('summarySection', 'previewSummary', data.summary);
+
+            if (data.jobTitle || data.company || data.workDescription) {
+                document.getElementById('experienceSection').style.display = 'block';
+                document.getElementById('previewExperience').innerHTML = `
+                    <p><strong>${data.jobTitle || ''}</strong> ${data.company ? `at ${data.company}` : ''}</p>
+                    ${data.workDuration ? `<p><em>${data.workDuration}</em></p>` : ''}
+                    ${data.workDescription ? `<p>${data.workDescription}</p>` : ''}
+                `;
+            } else {
+                document.getElementById('experienceSection').style.display = 'none';
+            }
+
+            if (data.degree || data.school || data.graduationYear) {
+                document.getElementById('educationSection').style.display = 'block';
+                document.getElementById('previewEducation').innerHTML = `
+                    <p><strong>${data.degree || ''}</strong> ${data.school ? `from ${data.school}` : ''}</p>
+                    ${data.graduationYear ? `<p><em>${data.graduationYear}</em></p>` : ''}
+                `;
+            } else {
+                document.getElementById('educationSection').style.display = 'none';
+            }
+
+            if (data.skills && data.skills.trim()) {
+                document.getElementById('skillsSection').style.display = 'block';
+                const skillsArray = data.skills.split(',').map(skill => skill.trim()).filter(skill => skill);
+                document.getElementById('previewSkills').innerHTML = skillsArray.map(skill => `<span class="skill-tag">${skill}</span>`).join('');
+            } else {
+                document.getElementById('skillsSection').style.display = 'none';
+            }
+        }
+
+        function updateSection(sectionId, previewId, content) {
+            if (content && content.trim()) {
+                document.getElementById(sectionId).style.display = 'block';
+                document.getElementById(previewId).textContent = content;
+            } else {
+                document.getElementById(sectionId).style.display = 'none';
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusElement = document.getElementById('statusMessage');
+            statusElement.textContent = message;
+            statusElement.className = `status-message status-${type}`;
+            statusElement.style.display = 'block';
+            setTimeout(() => statusElement.style.display = 'none', 3000);
+        }
+
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const resumeElement = document.getElementById('resumePreview');
+            try {
+                const canvas = await html2canvas(resumeElement, { scale: 2, logging: false, useCORS: true });
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF();
+                const imgWidth = 210;
+                const pageHeight = 295;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+                const fileName = document.getElementById('fullName').value || 'resume';
+                pdf.save(`${fileName.replace(/\s+/g, '_')}_resume.pdf`);
+                showStatus('Resume downloaded successfully!', 'success');
+            } catch (error) {
+                showStatus('Error generating PDF: ' + error.message, 'error');
+            }
+        }
+
+        // Initialize
+        updatePreview({});
+    </script>
+</body>
+</html>
